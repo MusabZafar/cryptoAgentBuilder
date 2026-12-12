@@ -1,0 +1,7 @@
+crewai==1.15.50
+crewai_tools==1.15.50
+requests
+python-dotenv
+anthropic
+starlette
+uvicorn
