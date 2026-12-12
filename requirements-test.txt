@@ -1,7 +1,7 @@
 pydantic==2.12.5
 starlette==1.10.0
 httpx==0.28.1
-requests==2.32.5
+requests==2.33.0
 python-dotenv==1.1.0
 pytest==8.4.2
 pytest-cov==7.1.0
