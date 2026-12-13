@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crypto Agent Studio — 5-Agent Research, Predictions &amp; Trade Timing</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">◈</div>
+        <div>
+          <h1 class="brand-title">Crypto Agent Studio</h1>
+          <div class="brand-meta">
+            <span class="pill pill-subtle" id="model-badge">Model: loading…</span>
+            <span class="pill pill-subtle" id="agents-badge">5-Agent Crew</span>
+            <span class="pill pill-subtle" id="keys-badge">Checking keys…</span>
+          </div>
+        </div>
+      </div>
+
+      <form class="search-bar" id="search-form" autocomplete="off">
+        <div class="search-input-wrap">
+          <input
+            type="text"
+            id="coin-input"
+            placeholder="Search coin or ticker (e.g. bitcoin, ETH, solana)…"
+            value="bitcoin"
+            aria-label="Cryptocurrency search"
+          />
+          <div class="autocomplete" id="autocomplete" role="listbox" hidden></div>
+        </div>
+        <button type="submit" class="btn btn-secondary" id="load-btn">Load Data</button>
+        <button type="button" class="btn btn-primary" id="analyze-btn">
+          <span class="btn-dot" aria-hidden="true"></span>
+          Run 5-Agent AI Analysis
+        </button>
+      </form>
+    </div>
+
+    <div class="quickbar">
+      <div class="quick-group">
+        <span class="quick-label">Quick pick:</span>
+        <div class="quick-pills" id="preset-pills">
+          <button type="button" class="chip active" data-coin="bitcoin">Bitcoin (BTC)</button>
+          <button type="button" class="chip" data-coin="ethereum">Ethereum (ETH)</button>
+          <button type="button" class="chip" data-coin="solana">Solana (SOL)</button>
+          <button type="button" class="chip" data-coin="binancecoin">BNB</button>
+          <button type="button" class="chip" data-coin="ripple">XRP</button>
+        </div>
+      </div>
+      <div class="quick-group">
+        <span class="quick-label">Trending:</span>
+        <div class="quick-pills" id="trending-pills">
+          <span class="muted">Loading…</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="toast" id="error-banner" hidden></div>
+
+  <main class="layout">
+    <section class="main-col">
+      <article class="card snapshot-card" id="snapshot-card">
+        <div class="snapshot-top">
+          <div class="coin-identity">
+            <img id="coin-image" class="coin-icon" src="" alt="" hidden />
+            <div>
+              <div class="coin-title-row">
+                <h2 id="coin-name">Loading…</h2>
+                <span class="symbol-tag" id="coin-symbol">BTC</span>
+                <span class="rank-tag" id="coin-rank">#1</span>
+              </div>
+              <p class="coin-desc" id="coin-desc">Fetching live CoinGecko market data…</p>
+            </div>
+          </div>
+
+          <div class="price-block">
+            <div class="live-price" id="coin-price">—</div>
+            <div class="change-pills" id="change-pills"></div>
+          </div>
+        </div>
+
+        <div class="metrics-grid" id="metrics-grid">
+          <div class="metric-item"><span class="metric-label">Market Cap</span><span class="metric-val" id="m-mcap">—</span></div>
+          <div class="metric-item"><span class="metric-label">24h Volume</span><span class="metric-val" id="m-vol">—</span></div>
+          <div class="metric-item"><span class="metric-label">24h High / Low</span><span class="metric-val" id="m-hl">—</span></div>
+          <div class="metric-item"><span class="metric-label">All-Time High</span><span class="metric-val" id="m-ath">—</span></div>
+          <div class="metric-item"><span class="metric-label">Circulating Supply</span><span class="metric-val" id="m-circ">—</span></div>
+          <div class="metric-item"><span class="metric-label">Max Supply</span><span class="metric-val" id="m-max">—</span></div>
+        </div>
+      </article>
+
+      <article class="card chart-card">
+        <div class="card-header">
+          <div>
+            <h3>Price History (USD)</h3>
+            <span class="muted small" id="chart-subtitle">Daily closes</span>
+          </div>
+          <div class="chart-controls">
+            <label class="toggle-label">
+              <input type="checkbox" id="overlay-toggle" checked />
+              <span>SMA-30 &amp; Bollinger</span>
+            </label>
+            <div class="seg-control" role="group" aria-label="Chart range">
+              <button type="button" class="seg-btn" data-days="30">30D</button>
+              <button type="button" class="seg-btn active" data-days="90">90D</button>
+            </div>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chart-wrap">
+          <svg id="price-chart" class="price-chart" viewBox="0 0 800 260" preserveAspectRatio="none"></svg>
+          <div class="chart-tooltip" id="chart-tooltip" hidden></div>
+        </div>
+      </article>
+
+      <div class="analytics-grid">
+        <article class="card">
+          <div class="card-header">
+            <h3>Technical Indicators</h3>
+            <span class="pill pill-subtle" id="regime-badge">—</span>
+          </div>
+
+          <div class="rsi-box">
+            <div class="rsi-head">
+              <span>RSI (14-Day)</span>
+              <strong id="rsi-val">—</strong>
+            </div>
+            <div class="rsi-track">
+              <div class="rsi-zone oversold" title="Oversold (&le;30)"></div>
+              <div class="rsi-zone neutral"></div>
+              <div class="rsi-zone overbought" title="Overbought (&ge;70)"></div>
+              <div class="rsi-marker" id="rsi-marker" style="left: 50%"></div>
+            </div>
+            <div class="rsi-scale"><span>0 Oversold (30)</span><span>50</span><span>(70) Overbought 100</span></div>
+          </div>
+
+          <div class="kv-list" id="tech-list"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3>Buy / Sell Reference Zones</h3>
+            <span class="muted small">30-Day Structure</span>
+          </div>
+
+          <div class="range-box">
+            <div class="rsi-head">
+              <span>30d Range Position</span>
+              <strong id="range-pos-val">—</strong>
+            </div>
+            <div class="range-track">
+              <div class="range-fill" id="range-fill" style="width: 50%"></div>
+              <div class="range-marker" id="range-marker" style="left: 50%"></div>
+            </div>
+            <div class="rsi-scale">
+              <span id="range-low-lbl">Low: —</span>
+              <span id="range-high-lbl">High: —</span>
+            </div>
+          </div>
+
+          <div class="kv-list" id="zones-list"></div>
+        </article>
+      </div>
+
+      <article class="card crew-card">
+        <div class="card-header crew-header">
+          <div>
+            <h3>5-Agent AI Crew Analysis</h3>
+            <span class="muted small" id="crew-status-text">Idle — click “Run 5-Agent AI Analysis” to generate live research, 5d/10d/1m predictions, and a buy/sell plan.</span>
+          </div>
+          <div class="crew-actions">
+            <span class="timer-pill" id="crew-timer" hidden>0.0s</span>
+            <button type="button" class="btn btn-sm btn-secondary" id="copy-btn">Copy</button>
+            <button type="button" class="btn btn-sm btn-secondary" id="download-btn">Download .md</button>
+          </div>
+        </div>
+
+        <ol class="stepper" id="stepper">
+          <li class="step" data-stage="market"><span class="step-dot">1</span><span class="step-label">Market Data</span></li>
+          <li class="step" data-stage="news"><span class="step-dot">2</span><span class="step-label">News &amp; Sentiment</span></li>
+          <li class="step" data-stage="prediction"><span class="step-dot">3</span><span class="step-label">5d / 10d / 1m Forecast</span></li>
+          <li class="step" data-stage="buy_sell"><span class="step-dot">4</span><span class="step-label">Buy &amp; Sell Timing</span></li>
+          <li class="step" data-stage="report"><span class="step-dot">5</span><span class="step-label">Final Report</span></li>
+        </ol>
+
+        <div class="tabs" id="output-tabs" role="tablist">
+          <button type="button" class="tab active" data-tab="report" role="tab">Full Report</button>
+          <button type="button" class="tab" data-tab="prediction" role="tab">5d / 10d / 1m Predictions</button>
+          <button type="button" class="tab" data-tab="buy_sell" role="tab">Buy &amp; Sell Plan</button>
+          <button type="button" class="tab" data-tab="news" role="tab">News &amp; Sentiment</button>
+          <button type="button" class="tab" data-tab="market" role="tab">Market Snapshot</button>
+        </div>
+
+        <p class="muted small">Forecast ranges are research scenarios. Low, Medium, and High are qualitative, uncalibrated labels; observed predictive performance has not yet been established.</p>
+
+        <div class="markdown-body" id="markdown-output">
+          <p class="muted">Loading latest report…</p>
+        </div>
+      </article>
+    </section>
+
+    <aside class="side-col">
+      <article class="card top-card">
+        <div class="card-header">
+          <h3>Top 10 by Market Cap</h3>
+          <button type="button" class="btn-link" id="refresh-top-btn">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table class="top-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Coin</th>
+                <th class="num">Price</th>
+                <th class="num">24h</th>
+                <th class="num">7d</th>
+              </tr>
+            </thead>
+            <tbody id="top-tbody">
+              <tr><td colspan="5" class="muted">Loading top coins…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
